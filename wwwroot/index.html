@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Заметки | Тёмный менеджер</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060c);
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+            color: #f0f3fc;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* Заголовок с неоном */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .header h1 {
+            font-size: 2.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #c084fc, #60a5fa);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 5px rgba(96,165,250,0.3);
+            letter-spacing: -0.5px;
+        }
+        .header p {
+            color: #94a3b8;
+            margin-top: 0.3rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        /* Карточка формы */
+        .form-card {
+            background: rgba(20, 28, 40, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            border: 1px solid rgba(96, 165, 250, 0.25);
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255,255,255,0.05);
+            padding: 1.8rem 2rem;
+            margin-bottom: 2.5rem;
+            transition: transform 0.2s ease, border-color 0.2s;
+        }
+        .form-card:hover {
+            border-color: rgba(96, 165, 250, 0.6);
+            transform: translateY(-3px);
+        }
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 1rem;
+            border-left: 4px solid #60a5fa;
+            padding-left: 1rem;
+        }
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        .input-field {
+            flex: 1 1 200px;
+        }
+        .input-field label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: #9ca3af;
+            letter-spacing: 0.8px;
+            display: block;
+            margin-bottom: 5px;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(10, 15, 27, 0.8);
+            border: 1px solid #2d3a5e;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: #f1f5f9;
+            transition: 0.2s;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(96,165,250,0.2);
+            background: #0f1625;
+        }
+        textarea {
+            resize: vertical;
+        }
+        button {
+            background: linear-gradient(100deg, #3b82f6, #2563eb);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(59,130,246,0.3);
+            font-size: 0.9rem;
+        }
+        button:hover {
+            background: linear-gradient(100deg, #2563eb, #1d4ed8);
+            transform: scale(0.97);
+            box-shadow: 0 2px 8px rgba(59,130,246,0.5);
+        }
+
+        /* Сетка заметок — карточки стекло */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 1.8rem;
+            margin-top: 1rem;
+        }
+        .note-card {
+            background: rgba(18, 25, 45, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            border: 1px solid rgba(96, 165, 250, 0.2);
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.4);
+            padding: 1.3rem 1.5rem 1.5rem 1.5rem;
+            transition: all 0.25s;
+            display: flex;
+            flex-direction: column;
+        }
+        .note-card:hover {
+            transform: translateY(-6px);
+            border-color: #60a5fa;
+            box-shadow: 0 25px 35px -12px rgba(0, 0, 0, 0.6);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .note-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f0f9ff, #b9e0ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            word-break: break-word;
+            margin-right: 10px;
+        }
+        .priority-badge {
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 50px;
+            background: #1e293b;
+            color: #cbd5e6;
+        }
+        .priority-High { background: #7f1a1a; color: #ffb3b3; }
+        .priority-Normal { background: #14532d; color: #bbf7d0; }
+        .priority-Low { background: #1e3a8a; color: #b9d0ff; }
+        .note-content {
+            color: #ccd6f0;
+            line-height: 1.45;
+            margin: 12px 0;
+            font-size: 0.9rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 14px;
+            border-radius: 20px;
+            word-break: break-word;
+        }
+        .note-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 12px 0 10px;
+            font-size: 0.7rem;
+            color: #8ba0c0;
+        }
+        .status {
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 30px;
+            background: #0f172a;
+            color: #a5c9ff;
+        }
+        .status-Done { background: #14532d; color: #b8f0c0; }
+        .status-InProgress { background: #713f12; color: #fed7aa; }
+        .status-New { background: #1e293b; color: #a5c9ff; }
+        .card-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+        .btn-icon {
+            background: rgba(30, 41, 59, 0.8);
+            box-shadow: none;
+            padding: 6px 16px;
+            font-size: 0.8rem;
+            border-radius: 30px;
+            color: #e2e8f0;
+            transition: 0.15s;
+        }
+        .btn-icon:hover {
+            background: #3b82f6;
+            transform: scale(0.96);
+        }
+        .btn-delete:hover {
+            background: #b91c1c;
+        }
+        .empty {
+            text-align: center;
+            padding: 3rem;
+            background: rgba(20, 28, 40, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 2rem;
+            color: #94a3b8;
+            border: 1px dashed #3b82f6;
+        }
+        footer {
+            text-align: center;
+            margin-top: 2.5rem;
+            font-size: 0.7rem;
+            color: #5e6f8d;
+        }
+        /* Стили для модалки авторизации */
+        .auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(15px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: 0.3s;
+        }
+        .auth-card {
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: 48px;
+            padding: 2rem 2rem 2rem 2rem;
+            width: 340px;
+            text-align: center;
+            border: 1px solid #3b82f6;
+            box-shadow: 0 0 40px rgba(59,130,246,0.3);
+        }
+        .auth-card h2 {
+            color: white;
+            margin-bottom: 1rem;
+        }
+        .auth-card input {
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: white;
+            margin: 0.8rem 0;
+            width: 100%;
+        }
+        .auth-card button {
+            width: 100%;
+            margin-top: 5px;
+        }
+        .auth-toggle {
+            margin-top: 15px;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+        .auth-toggle a {
+            color: #60a5fa;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .error-msg {
+            color: #f87171;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+        .user-info {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .logout-btn {
+            background: rgba(100, 100, 120, 0.5);
+            box-shadow: none;
+            padding: 4px 12px;
+            font-size: 0.75rem;
+        }
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .form-card { padding: 1.2rem; }
+            .input-group { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="authContainer" class="auth-overlay">
+    <div class="auth-card" id="authCard">
+        <h2 id="authTitle">🔐 Вход</h2>
+        <input type="text" id="loginInput" placeholder="Логин">
+        <input type="password" id="passwordInput" placeholder="Пароль">
+        <button id="submitAuthBtn">Войти</button>
+        <div class="auth-toggle">
+            <span id="toggleText">Нет аккаунта? </span><a id="toggleLink">Зарегистрироваться</a>
+        </div>
+        <div id="authError" class="error-msg"></div>
+    </div>
+</div>
+
+<div id="mainApp" style="display: none;">
+    <div class="container">
+        <div class="user-info">
+            <span>👤 <span id="currentUser"></span></span>
+            <button id="logoutBtn" class="logout-btn">Выйти</button>
+        </div>
+        <div class="header">
+            <h1>🌙 Тёмный менеджер заметок</h1>
+            <p>ваши мысли под защитой</p>
+        </div>
+
+        <div class="form-card">
+            <div class="form-title">✨ Создать заметку</div>
+            <div class="input-group">
+                <div class="input-field" style="flex:2">
+                    <label>Заголовок</label>
+                    <input type="text" id="title" placeholder="Купить книгу, идея...">
+                </div>
+                <div class="input-field" style="flex:3">
+                    <label>Текст</label>
+                    <textarea id="content" rows="2" placeholder="Подробности..."></textarea>
+                </div>
+                <div class="input-field">
+                    <label>Приоритет</label>
+                    <select id="priority">
+                        <option value="Low">🟢 Низкий</option>
+                        <option value="Normal" selected>🟡 Обычный</option>
+                        <option value="High">🔴 Высокий</option>
+                    </select>
+                </div>
+                <div>
+                    <button onclick="createNote()">➕ Добавить</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="notes-grid" id="notesGrid">
+            <div class="empty">✨ Здесь будут ваши заметки. Добавьте первую!</div>
+        </div>
+        <footer>заметки общие для всех пользователей • данные в JSON</footer>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
